@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Gets to Keep It? — DSP Prague</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #080808;
+  --off: #0c0c0c;
+  --surface: #101010;
+  --border: #1a1a1a;
+  --border-mid: #242424;
+  --text: #e8e4dc;
+  --dim: rgba(232,228,220,0.52);
+  --muted: rgba(232,228,220,0.24);
+  --gold: #c8a84b;
+  --gold-dim: rgba(200,168,75,0.08);
+  --gold-border: rgba(200,168,75,0.25);
+  --red: #8a1c1c;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+
+body {
+  background:var(--black);
+  color:var(--text);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:999;
+}
+
+.screen { display:none; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ══ SHARED ══ */
+.strand-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:52px;
+}
+
+.btn-nav {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase;
+  background:transparent; border:1px solid var(--border-mid);
+  color:var(--dim); padding:13px 26px; cursor:pointer; transition:all 0.15s;
+}
+.btn-nav:hover { border-color:var(--gold-border); color:var(--text); }
+.btn-nav:disabled { opacity:0.18; cursor:default; pointer-events:none; }
+.btn-nav.gold { background:var(--gold); border-color:var(--gold); color:var(--black); font-weight:500; }
+.btn-nav.gold:hover { opacity:0.85; }
+
+.nav-row {
+  display:flex; justify-content:flex-end; gap:10px;
+  margin-top:40px; padding-top:28px; border-top:1px solid var(--border);
+}
+
+/* ══════════════════════════
+   INTRO
+══════════════════════════ */
+#s-intro { padding:80px 12vw; justify-content:center; position:relative; overflow:hidden; }
+
+/* Faint grid — museum grid lines */
+#s-intro::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,0.015) 79px, rgba(255,255,255,0.015) 80px),
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.015) 79px, rgba(255,255,255,0.015) 80px);
+  pointer-events:none;
+}
+
+.intro-overline {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.22em; text-transform:uppercase; color:var(--gold);
+  margin-bottom:18px; position:relative;
+}
+
+h1.intro-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(48px,7.5vw,104px); font-weight:900;
+  line-height:0.93; letter-spacing:-0.025em;
+  color:var(--text); margin-bottom:36px; position:relative;
+}
+
+.intro-rule { width:36px; height:2px; background:var(--gold); margin-bottom:28px; position:relative; }
+
+.intro-body {
+  max-width:480px; font-size:16px; line-height:1.8;
+  color:var(--dim); margin-bottom:52px; position:relative;
+}
+.intro-body p+p { margin-top:16px; }
+.intro-body strong { color:var(--text); font-weight:400; }
+
+.btn-primary {
+  font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:500;
+  letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--black); background:var(--gold); border:none;
+  padding:18px 40px; cursor:pointer; transition:opacity 0.2s, transform 0.15s;
+  position:relative;
+}
+.btn-primary:hover { opacity:0.85; transform:translateY(-1px); }
+
+/* ══════════════════════════
+   OBJECTS — Stage 1
+   Students encounter objects before arguments.
+   Each object: what it is, where it is, what is being asked.
+   No verdicts.
+══════════════════════════ */
+#s-objects { padding:0; }
+
+.objects-head {
+  padding:52px 10vw 36px; background:var(--off);
+  border-bottom:3px solid var(--gold);
+}
+
+.objects-stage-num {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.22em; text-transform:uppercase; color:var(--gold); margin-bottom:10px;
+}
+
+.objects-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,4vw,56px); font-weight:700;
+  color:var(--text); line-height:1.1;
+}
+
+.objects-intro {
+  font-size:15px; color:var(--dim); line-height:1.8;
+  padding:28px 10vw; border-bottom:1px solid var(--border);
+  max-width:none;
+}
+
+/* Object case */
+.object-case {
+  display:grid; grid-template-columns:280px 1fr;
+  border-bottom:1px solid var(--border-mid);
+  min-height:320px;
+}
+
+.object-case:nth-child(odd) { background:var(--black); }
+.object-case:nth-child(even) { background:var(--off); }
+
+/* Left: the object as visual fact */
+.object-left {
+  padding:40px 28px 40px 10vw;
+  border-right:1px solid var(--border-mid);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+
+.object-num {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;
+}
+
+.object-name {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(20px,2.5vw,30px); font-weight:700;
+  color:var(--text); line-height:1.15; margin-bottom:12px;
+}
+
+.object-origin {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.1em; color:var(--gold); margin-bottom:24px;
+}
+
+/* The key facts — minimal, factual, no interpretation */
+.object-facts {
+  display:flex; flex-direction:column; gap:6px;
+}
+
+.object-fact {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.06em; color:var(--dim); line-height:1.55;
+  padding-left:12px; border-left:1px solid var(--border-mid);
+}
+
+.object-fact.acquired { border-left-color:var(--red); color:rgba(232,228,220,0.6); }
+.object-fact.location { border-left-color:var(--gold); }
+.object-fact.request { border-left-color:rgba(200,168,75,0.4); }
+.object-fact.response { border-left-color:var(--border-mid); color:var(--muted); font-style:italic; }
+
+/* Right: the context and question */
+.object-right { padding:40px 10vw 40px 40px; }
+
+.object-body {
+  font-size:14px; color:var(--dim); line-height:1.8;
+  margin-bottom:20px; max-width:520px;
+}
+.object-body strong { color:var(--text); font-weight:400; }
+
+.object-question {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(15px,1.8vw,19px); font-style:italic;
+  color:var(--text); line-height:1.55; margin-bottom:16px;
+  padding:18px 22px; background:var(--gold-dim);
+  border-left:2px solid var(--gold-border);
+  max-width:500px;
+}
+
+.object-response {
+  width:100%; max-width:500px; min-height:72px;
+  background:rgba(255,255,255,0.02); border:1px solid var(--border-mid);
+  color:var(--text); font-family:'IBM Plex Sans',sans-serif;
+  font-size:13px; font-weight:300; line-height:1.65;
+  padding:12px 14px; resize:vertical; outline:none;
+  transition:border-color 0.2s; display:block;
+}
+.object-response:focus { border-color:var(--gold-border); }
+.object-response::placeholder { color:var(--muted); }
+
+.objects-nav {
+  padding:28px 10vw 44px; display:flex; justify-content:flex-end;
+  gap:10px; border-top:1px solid var(--border);
+}
+
+.btn-b {
+  font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+  letter-spacing:0.18em; text-transform:uppercase;
+  background:transparent; border:1px solid var(--border-mid);
+  color:var(--dim); padding:14px 28px; cursor:pointer; transition:all 0.14s;
+}
+.btn-b:hover { border-color:var(--gold-border); color:var(--text); }
+.btn-b.gold { background:var(--gold); border-color:var(--gold); color:var(--black); }
+.btn-b.gold:hover { opacity:0.85; }
+
+/* ══════════════════════════
+   ARGUMENTS — Stage 2
+   The positions. Not resolved.
+══════════════════════════ */
+#s-arguments { padding:64px 10vw; }
+
+.stage-num {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.22em; text-transform:uppercase; color:var(--gold); margin-bottom:10px;
+}
+
+.stage-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(24px,3.2vw,42px); font-weight:700;
+  color:var(--text); line-height:1.1;
+  margin-bottom:28px; padding-bottom:22px; border-bottom:1px solid var(--border);
+}
+
+.args-intro {
+  font-size:15px; color:var(--dim); line-height:1.8;
+  max-width:600px; margin-bottom:44px;
+}
+.args-intro strong { color:var(--text); font-weight:400; }
+
+.args-split {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:0; margin-bottom:44px; border:1px solid var(--border-mid);
+}
+
+.arg-col { padding:36px 32px; }
+.arg-col:first-child { border-right:1px solid var(--border-mid); background:var(--surface); }
+.arg-col:last-child { background:var(--off); }
+
+.arg-col-label {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-bottom:14px;
+}
+
+.arg-col-title {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(18px,2.2vw,26px); font-weight:800;
+  text-transform:uppercase; letter-spacing:-0.005em;
+  color:var(--text); line-height:1.1; margin-bottom:18px;
+}
+
+.arg-points { display:flex; flex-direction:column; gap:12px; }
+
+.arg-point {
+  font-size:13px; color:var(--dim); line-height:1.7;
+  padding-left:14px; border-left:1px solid var(--border-mid);
+}
+.arg-point strong { color:var(--text); font-weight:400; }
+
+/* The third position — Hicks */
+.hicks-block {
+  background:var(--surface); border:1px solid var(--border);
+  border-left:3px solid var(--gold); padding:32px 36px; margin-bottom:44px;
+}
+
+.hicks-label {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--gold);
+  margin-bottom:12px; opacity:0.8;
+}
+
+.hicks-quote {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(16px,2vw,22px); font-style:italic;
+  color:var(--text); line-height:1.55; margin-bottom:14px; max-width:620px;
+}
+
+.hicks-note {
+  font-size:13px; color:var(--dim); line-height:1.75; max-width:580px;
+}
+
+/* Position question */
+.position-block {
+  background:var(--surface); border:1px solid var(--border);
+  padding:28px 32px; max-width:680px;
+}
+
+.position-label {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;
+}
+
+.position-q {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(16px,2vw,22px); font-style:italic;
+  color:var(--text); line-height:1.5; margin-bottom:16px;
+}
+
+textarea.position-response {
+  width:100%; min-height:100px;
+  background:rgba(255,255,255,0.02); border:1px solid var(--border-mid);
+  color:var(--text); font-family:'IBM Plex Sans',sans-serif;
+  font-size:14px; font-weight:300; line-height:1.7;
+  padding:14px 16px; resize:vertical; outline:none;
+  transition:border-color 0.2s; display:block;
+}
+textarea.position-response:focus { border-color:var(--gold-border); }
+textarea.position-response::placeholder { color:var(--muted); }
+
+/* ══════════════════════════
+   THE STRAND — Stage 3
+   Pull back. The whole argument.
+══════════════════════════ */
+#s-strand { padding:64px 10vw; }
+
+.strand-body {
+  max-width:600px; font-size:15px; color:var(--dim);
+  line-height:1.85; margin-bottom:44px;
+}
+.strand-body p+p { margin-top:16px; }
+.strand-body strong { color:var(--text); font-weight:400; }
+
+/* The seven instruments as a list */
+.strand-sequence {
+  display:flex; flex-direction:column; gap:0;
+  margin-bottom:44px; border:1px solid var(--border-mid);
+}
+
+.seq-item {
+  display:grid; grid-template-columns:40px 180px 1fr;
+  align-items:center; gap:0;
+  border-bottom:1px solid var(--border);
+  padding:16px 0;
+  transition:background 0.15s;
+}
+.seq-item:last-child { border-bottom:none; background:rgba(200,168,75,0.05); }
+.seq-item:hover { background:rgba(255,255,255,0.015); }
+
+.seq-num {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.15em; color:var(--muted);
+  padding-left:20px;
+}
+
+.seq-title {
+  font-family:'Playfair Display',serif; font-size:14px;
+  font-weight:700; color:var(--text); padding-right:16px;
+}
+
+.seq-owns {
+  font-size:13px; color:var(--dim); line-height:1.6;
+  padding-right:20px;
+}
+.seq-owns em { color:var(--gold); font-style:normal; }
+
+.strand-question {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(20px,2.8vw,34px); font-weight:400; font-style:italic;
+  color:var(--text); line-height:1.45; max-width:580px;
+  padding:28px 32px; background:var(--surface);
+  border:1px solid var(--border); border-left:3px solid var(--gold);
+  margin-bottom:0;
+}
+
+/* ══════════════════════════
+   FINAL SCREEN
+   The object. The dates. The silence.
+══════════════════════════ */
+#s-final {
+  min-height:100vh;
+  background:var(--black);
+  display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  text-align:center; padding:80px 12vw;
+  position:relative;
+}
+
+/* Museum grid — barely visible */
+#s-final::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 99px, rgba(255,255,255,0.01) 99px, rgba(255,255,255,0.01) 100px),
+    repeating-linear-gradient(90deg, transparent, transparent 99px, rgba(255,255,255,0.01) 99px, rgba(255,255,255,0.01) 100px);
+  pointer-events:none;
+}
+
+/* Simulated display case */
+.display-case {
+  position:relative; z-index:1;
+  border:1px solid var(--border-mid);
+  padding:0 0 40px;
+  max-width:520px;
+  background:var(--off);
+  overflow:hidden;
+}
+
+.display-case::before {
+  content:'';
+  position:absolute; inset:-8px;
+  border:1px solid var(--border);
+  pointer-events:none;
+}
+
+.object-illustration {
+  width:120px; height:120px;
+  margin:0 auto 36px;
+  position:relative;
+}
+
+/* Benin Bronze — simplified geometric SVG */
+.object-illustration svg {
+  width:100%; height:100%;
+  opacity:0.6;
+}
+
+.display-object-name {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(18px,2.5vw,28px); font-weight:700;
+  color:var(--text); margin-bottom:8px; line-height:1.2;
+  padding:0 36px;
+}
+
+.display-origin {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:28px;
+  padding:0 36px;
+}
+
+.display-label-row {
+  display:flex; flex-direction:column; gap:10px;
+  border-top:1px solid var(--border); padding-top:24px; text-align:left;
+  margin:0 36px;
+}
+
+.display-label-item {
+  display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+}
+
+.display-label-key {
+  font-family:'IBM Plex Mono',monospace; font-size:9px;
+  letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);
+  white-space:nowrap;
+}
+
+.display-label-val {
+  font-family:'IBM Plex Mono',monospace; font-size:10px;
+  letter-spacing:0.06em; color:var(--dim); text-align:right;
+}
+
+.display-label-val.acquired { color:rgba(200,168,75,0.7); }
+.display-label-val.requested { color:var(--text); }
+.display-label-val.response { color:var(--muted); font-style:italic; }
+.display-label-val.live { color:var(--text); letter-spacing:0.12em; }
+
+/* Mobile */
+@media (max-width:700px) {
+  #s-intro,#s-arguments,#s-strand,#s-final { padding:48px 6vw; }
+  .objects-head { padding:40px 6vw 28px; }
+  .objects-intro { padding:24px 6vw; }
+  .object-case { grid-template-columns:1fr; }
+  .object-left { border-right:none; padding:28px 6vw 18px; border-bottom:1px solid var(--border-mid); }
+  .object-right { padding:20px 6vw 32px; }
+  .objects-nav { padding:24px 6vw 36px; }
+  .args-split { grid-template-columns:1fr; }
+  .arg-col:first-child { border-right:none; border-bottom:1px solid var(--border-mid); }
+  .seq-item { grid-template-columns:32px 1fr; }
+  .seq-owns { display:none; }
+  .display-case { padding:40px 32px 36px; }
+}
+
+/* ══ OBJECT PHOTOS ══ */
+.object-photo-wrap {
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.object-photo-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.18);
+  pointer-events: none;
+}
+
+.object-photo {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  filter: grayscale(20%) contrast(1.05);
+  transition: filter 0.4s ease;
+}
+
+.object-photo:hover { filter: grayscale(0%) contrast(1.0); }
+
+.photo-credit {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 5px 0 0;
+  opacity: 0.6;
+}
+
+
+/* ══ FINAL SCREEN PHOTO ══ */
+.final-photo-block {
+  position: relative;
+  width: 100%;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+
+.final-object-photo {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  filter: grayscale(30%) contrast(1.05) brightness(0.75);
+}
+
+.final-photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.1) 0%,
+    rgba(0,0,0,0.35) 100%
+  );
+  pointer-events: none;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<section id="s-intro" class="screen active">
+  <div class="strand-label">DSP Prague · Themenfeld 3 · Politics, Culture, Society: UK</div>
+  <div class="intro-overline">An archive instrument</div>
+  <h1 class="intro-title">Who Gets<br>to Keep It?</h1>
+  <div class="intro-rule"></div>
+  <div class="intro-body">
+    <p>British museums hold millions of objects. Many were acquired during the period of colonial rule.</p>
+    <p>Some of the countries they came from are asking for them back.</p>
+    <p>The museums have largely said no.</p>
+    <p>This instrument looks at four objects. It does not tell you what to think about them.</p>
+  </div>
+  <button class="btn-primary" onclick="goTo('s-objects')">Look at the objects →</button>
+</section>
+
+
+<!-- ══ STAGE 1: OBJECTS ══ -->
+<section id="s-objects" class="screen">
+  <div class="objects-head">
+    <div class="objects-stage-num">Stage 1 — The objects</div>
+    <h2 class="objects-title">Four things.<br>Currently in British museums.</h2>
+  </div>
+
+  <p class="objects-intro">For each object: what it is, how it arrived, where it is now, and what is being asked. Read the facts. Consider the question. There are no correct answers here — yet.</p>
+
+  <!-- OBJECT 1: BENIN BRONZES -->
+  <div class="object-case">
+    <div class="object-left">
+      <div>
+        <div class="object-num">Object 01</div>
+        <div class="object-name">The Benin Bronzes</div>
+        <div class="object-origin">Kingdom of Benin — present-day Nigeria</div>
+      </div>
+      <div class="object-facts">
+        <div class="object-fact acquired">↳ Acquired: 1897 · Punitive expedition · British forces looted the Royal Palace of Benin following a military operation. Approximately 3,000 objects removed.</div>
+        <div class="object-fact location">↳ Currently: British Museum, London · Also: museums across Europe and the United States.</div>
+        <div class="object-fact request">↳ Return requested: Nigeria · Formally and repeatedly since the 1970s.</div>
+        <div class="object-fact response">↳ British Museum response: Cannot legally deaccession objects under the British Museum Act 1963. Has offered loans.</div>
+      </div>
+    </div>
+    <div class="object-right">
+      <div class="object-photo-wrap">
+        <img class="object-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Benin_Bronze.JPG/600px-Benin_Bronze.JPG" alt="Benin Bronze, British Museum" loading="lazy">
+        <div class="photo-credit">Benin Bronze · British Museum · Wikimedia Commons CC BY-SA</div>
+      </div>
+      <p class="object-body">
+        The Benin Bronzes are among the most significant works of African art in existence — brass plaques and sculptures created by royal craftsmen of the Edo people from the 13th century onward. They were not traded or gifted. They were taken during a British military expedition mounted after the killing of a British diplomatic party. The objects were subsequently sold to museums and private collectors across Europe. Many are still there.
+      </p>
+      <p class="object-body">
+        In 2022, Germany began returning Benin Bronzes to Nigeria. The Smithsonian in the United States also began returning objects. The British Museum, governed by an Act of Parliament, says it cannot legally do the same.
+      </p>
+      <div class="object-question">If an object was made by one people, taken by force by another, and is now held in a third country's institution — who does it belong to?</div>
+      <textarea class="object-response" placeholder="Your first response — before you've seen the arguments."></textarea>
+    </div>
+  </div>
+
+  <!-- OBJECT 2: ELGIN MARBLES -->
+  <div class="object-case">
+    <div class="object-left">
+      <div>
+        <div class="object-num">Object 02</div>
+        <div class="object-name">The Elgin Marbles</div>
+        <div class="object-origin">Parthenon, Athens — Greece</div>
+      </div>
+      <div class="object-facts">
+        <div class="object-fact acquired">↳ Acquired: 1801–1812 · Lord Elgin, British Ambassador · Removed from the Parthenon under contested permission from Ottoman authorities then occupying Greece.</div>
+        <div class="object-fact location">↳ Currently: British Museum, London · The remainder of the frieze is in the Acropolis Museum, Athens.</div>
+        <div class="object-fact request">↳ Return requested: Greece · Consistently since 1983. A purpose-built museum in Athens has space prepared for them.</div>
+        <div class="object-fact response">↳ British Museum response: Objects were legally acquired. The British Museum provides wider access. Splitting the collection would damage its integrity.</div>
+      </div>
+    </div>
+    <div class="object-right">
+      <div class="object-photo-wrap">
+        <img class="object-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Elgin_Marbles_1.jpg/800px-Elgin_Marbles_1.jpg" alt="Elgin Marbles, British Museum" loading="lazy">
+        <div class="photo-credit">Parthenon Sculptures · British Museum · Wikimedia Commons CC BY-SA</div>
+      </div>
+      <p class="object-body">
+        The Parthenon sculptures were part of a building completed in 432 BC. They depict the Panathenaic procession — a civic and religious celebration central to Athenian identity. Half are in London. Half are in Athens. The two halves cannot be displayed together.
+      </p>
+      <p class="object-body">
+        The British Museum argues the marbles were legally acquired and are better preserved in London. Greece argues they were taken under colonial conditions and belong with the building they came from. The Greek government has called their removal an act of vandalism.
+      </p>
+      <div class="object-question">Does it matter that the object was part of a building — that removing it changed what remained?</div>
+      <textarea class="object-response" placeholder="Your response."></textarea>
+    </div>
+  </div>
+
+  <!-- OBJECT 3: KOH-I-NOOR -->
+  <div class="object-case">
+    <div class="object-left">
+      <div>
+        <div class="object-num">Object 03</div>
+        <div class="object-name">The Koh-i-Noor Diamond</div>
+        <div class="object-origin">Punjab — present-day Pakistan/India</div>
+      </div>
+      <div class="object-facts">
+        <div class="object-fact acquired">↳ Acquired: 1849 · Treaty of Lahore · Signed when the last Sikh ruler was ten years old, under British military occupation of the Punjab.</div>
+        <div class="object-fact location">↳ Currently: Tower of London · Set in the crown of Queen Elizabeth The Queen Mother. Displayed as part of the Crown Jewels.</div>
+        <div class="object-fact request">↳ Return requested: India, Pakistan, Afghanistan, and Iran have all made claims.</div>
+        <div class="object-fact response">↳ UK Government response: The stone was "legally" ceded under the Treaty of Lahore. No plans to return it.</div>
+      </div>
+    </div>
+    <div class="object-right">
+      <div class="object-photo-wrap">
+        <img class="object-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Koh-i-Noor_diamond.jpg/600px-Koh-i-Noor_diamond.jpg" alt="Koh-i-Noor Diamond" loading="lazy" style="object-position: center 30%;">
+        <div class="photo-credit">Koh-i-Noor Diamond · Crown Jewels · Wikimedia Commons CC BY-SA</div>
+      </div>
+      <p class="object-body">
+        The Koh-i-Noor — meaning "Mountain of Light" — is one of the largest cut diamonds in the world. It has been part of the British Crown Jewels since 1849. It is worn by British queens at coronations. It is among the most visited objects in the Tower of London.
+      </p>
+      <p class="object-body">
+        The treaty under which it was ceded was signed by a ten-year-old under military occupation. Multiple countries claim it as part of their national heritage. The British government argues it was legally transferred and that returning it would set a precedent for the return of other objects.
+      </p>
+      <div class="object-question">The British government says returning it would "set a precedent." What does that argument reveal about how they think about the other objects?</div>
+      <textarea class="object-response" placeholder="Your response."></textarea>
+    </div>
+  </div>
+
+  <!-- OBJECT 4: ROSETTA STONE -->
+  <div class="object-case">
+    <div class="object-left">
+      <div>
+        <div class="object-num">Object 04</div>
+        <div class="object-name">The Rosetta Stone</div>
+        <div class="object-origin">Rashid (Rosetta) — Egypt</div>
+      </div>
+      <div class="object-facts">
+        <div class="object-fact acquired">↳ Acquired: 1801 · Captured from French forces following the Battle of the Nile. Egypt was under French then British military occupation.</div>
+        <div class="object-fact location">↳ Currently: British Museum, London · The most visited object in the museum.</div>
+        <div class="object-fact request">↳ Return requested: Egypt · Zahi Hawass, former Egyptian Minister of Antiquities, has campaigned for its return for decades.</div>
+        <div class="object-fact response">↳ British Museum response: The stone was captured legitimately as a spoil of war. It is "a document of world culture" best housed in a universal museum.</div>
+      </div>
+    </div>
+    <div class="object-right">
+      <div class="object-photo-wrap">
+        <img class="object-photo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Rosetta_Stone.JPG/400px-Rosetta_Stone.JPG" alt="Rosetta Stone, British Museum" loading="lazy">
+        <div class="photo-credit">Rosetta Stone · British Museum · Wikimedia Commons CC BY-SA</div>
+      </div>
+      <p class="object-body">
+        The Rosetta Stone was created in 196 BC under Ptolemaic rule in Egypt. It is inscribed in three scripts — Ancient Egyptian hieroglyphics, Demotic, and Ancient Greek — and was key to deciphering hieroglyphics. It is Egyptian in origin, captured by the French, then taken by the British.
+      </p>
+      <p class="object-body">
+        The British Museum describes it as part of "world culture" and argues that a universal museum in London serves more people than a national museum in Cairo. Egypt argues it was taken under colonial conditions and belongs to the people whose ancestors created it.
+      </p>
+      <div class="object-question">The British Museum calls itself a "universal museum." Who gave it that authority — and who benefits from that description?</div>
+      <textarea class="object-response" placeholder="Your response."></textarea>
+    </div>
+  </div>
+
+  <div class="objects-nav">
+    <button class="btn-b" onclick="goTo('s-intro')">← Back</button>
+    <button class="btn-b gold" onclick="goTo('s-arguments')">The arguments →</button>
+  </div>
+</section>
+
+
+<!-- ══ STAGE 2: ARGUMENTS ══ -->
+<section id="s-arguments" class="screen">
+  <div class="stage-num">Stage 2 — The arguments</div>
+  <h2 class="stage-title">The positions.</h2>
+
+  <p class="args-intro">The debate about restitution has been running for decades. These are the main positions. None of them are stupid. All of them have consequences.</p>
+
+  <div class="args-split">
+    <div class="arg-col">
+      <div class="arg-col-label">The case for keeping</div>
+      <div class="arg-col-title">The Universal Museum</div>
+      <div class="arg-points">
+        <div class="arg-point"><strong>Access.</strong> Major museums in London attract millions of visitors annually, including people who could not afford to travel to source countries. The objects are seen by more people in London than they would be in Cairo, Lagos, or Athens.</div>
+        <div class="arg-point"><strong>Conservation.</strong> British institutions have the resources to preserve objects that might deteriorate or be damaged elsewhere. The objects are protected.</div>
+        <div class="arg-point"><strong>Context.</strong> Placing objects from many cultures together in one institution allows visitors to see connections and comparisons impossible in a single-nation museum.</div>
+        <div class="arg-point"><strong>Legal ownership.</strong> The objects were acquired under the law that existed at the time. Retroactively applying today's moral standards to past acquisitions is problematic. Where does it end?</div>
+        <div class="arg-point"><strong>Precedent.</strong> If the British Museum returns the Benin Bronzes, it may be legally and morally obligated to return thousands of other objects. The museum as an institution could not survive that process.</div>
+      </div>
+    </div>
+    <div class="arg-col">
+      <div class="arg-col-label">The case for return</div>
+      <div class="arg-col-title">Restitution</div>
+      <div class="arg-points">
+        <div class="arg-point"><strong>Provenance.</strong> Many objects were taken by force during military operations, under colonial occupation, or through treaties signed under duress. "Legal at the time" does not mean consensual.</div>
+        <div class="arg-point"><strong>Cultural continuity.</strong> These objects are not simply aesthetic artefacts — they are part of living cultural traditions, religious practices, and national identities. Their absence is an ongoing wound.</div>
+        <div class="arg-point"><strong>Sovereignty.</strong> Former colonies now have functioning governments, institutions, and museums. The argument that they cannot care for their own heritage is paternalistic.</div>
+        <div class="arg-point"><strong>The "universal museum" argument.</strong> The institutions that call themselves universal were built during the period of empire. Their universalism was not neutral — it reflected a particular political order.</div>
+        <div class="arg-point"><strong>Precedent again.</strong> Germany returned Benin Bronzes in 2022. The Smithsonian followed. The precedent is already being set — the question is whether Britain joins it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hicks-block">
+    <div class="hicks-label">Dan Hicks — The Brutish Museums (2020)</div>
+    <p class="hicks-quote">"The museum is not a neutral space. It is a continuation of colonial power by other means."</p>
+    <p class="hicks-note">Hicks argues that the debate about restitution misses the deeper point. The question is not simply whether individual objects should be returned. The question is what the museum as an institution represents — who built it, what it took to build it, and whose story it tells. The objects in the glass cases are not merely old things. They are evidence of a history that is still ongoing.</p>
+  </div>
+
+  <div class="position-block">
+    <div class="position-label">Your position — before the final screen</div>
+    <p class="position-q">Having looked at four objects and read the arguments — where do you stand? And what is the strongest argument against your position?</p>
+    <textarea class="position-response" placeholder="Write your position. Then write the best case against it."></textarea>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo('s-objects')">← Back</button>
+    <button class="btn-nav gold" onclick="goTo('s-strand')">The strand →</button>
+  </div>
+</section>
+
+
+<!-- ══ STAGE 3: THE STRAND ══ -->
+<section id="s-strand" class="screen">
+  <div class="stage-num">Stage 3 — The strand</div>
+  <h2 class="stage-title">Pull back.</h2>
+
+  <div class="strand-body">
+    <p>Seven instruments. Seven encounters with the same problem.</p>
+    <p>Look at the sequence.</p>
+  </div>
+
+  <div class="strand-sequence">
+    <div class="seq-item">
+      <div class="seq-num">01</div>
+      <div class="seq-title">Who Gets to Leave?</div>
+      <div class="seq-owns"><em>Political authority</em></div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-num">02</div>
+      <div class="seq-title">British Invasion</div>
+      <div class="seq-owns"><em>Cultural credit</em></div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-num">03</div>
+      <div class="seq-title">Whose Story Is This?</div>
+      <div class="seq-owns"><em>Narrative meaning</em></div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-num">04</div>
+      <div class="seq-title">Bassline Britain</div>
+      <div class="seq-owns"><em>Whose contribution gets counted</em></div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-num">05</div>
+      <div class="seq-title">How British Is It?</div>
+      <div class="seq-owns"><em>National identity</em></div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-num">06</div>
+      <div class="seq-title">Who Invented England?</div>
+      <div class="seq-owns"><em>Historical myth</em></div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-num">07</div>
+      <div class="seq-title">Who Gets to Keep It?</div>
+      <div class="seq-owns"><em>The physical evidence</em></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-nav" onclick="goTo('s-arguments')">← Back</button>
+    <button class="btn-nav gold" onclick="goTo('s-final')">The object →</button>
+  </div>
+</section>
+
+
+<!-- ══ FINAL SCREEN ══ -->
+<section id="s-final" class="screen">
+  <div class="display-case">
+
+    <div class="final-photo-block">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Benin_Bronze.JPG/600px-Benin_Bronze.JPG"
+        alt="Benin Bronze, British Museum"
+        class="final-object-photo"
+        loading="eager">
+      <div class="final-photo-overlay"></div>
+    </div>
+
+    <div class="display-object-name">Benin Bronze</div>
+    <div class="display-origin">Kingdom of Benin — Nigeria</div>
+
+    <div class="display-label-row">
+      <div class="display-label-item">
+        <span class="display-label-key">Created</span>
+        <span class="display-label-val">13th–19th century</span>
+      </div>
+      <div class="display-label-item">
+        <span class="display-label-key">Acquired</span>
+        <span class="display-label-val acquired">1897 · Punitive expedition</span>
+      </div>
+      <div class="display-label-item">
+        <span class="display-label-key">Current location</span>
+        <span class="display-label-val">British Museum · London</span>
+      </div>
+      <div class="display-label-item">
+        <span class="display-label-key">Return requested</span>
+        <span class="display-label-val requested">Yes · Since 1970s</span>
+      </div>
+      <div class="display-label-item">
+        <span class="display-label-key">Museum response</span>
+        <span class="display-label-val response">Cannot deaccession under UK law</span>
+      </div>
+      <div class="display-label-item">
+        <span class="display-label-key">Status</span>
+        <span class="display-label-val live">Unresolved · 2026</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
